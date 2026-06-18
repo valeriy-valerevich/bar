@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прототип управления баром — Material You адаптив</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #F5F5F0;
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #1A1A1A;
+            line-height: 1.6;
+            padding-bottom: 120px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        /* Верхняя панель */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #B08B4A;
+            padding-bottom: 20px;
+        }
+        .logo-placeholder {
+            width: 60px;
+            height: 60px;
+            background-color: #e0d8cc;
+            border: 2px solid #B08B4A;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #B08B4A;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+        .bar-name {
+            font-size: 28px;
+            letter-spacing: 2px;
+            color: #B08B4A;
+            margin-left: 10px;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .tab-button {
+            background: #fff;
+            border: 2px solid #B08B4A;
+            color: #B08B4A;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 auto;
+        }
+        .tab-button:hover {
+            background-color: #B08B4A;
+            color: #fff;
+        }
+        .tab-button.active {
+            background-color: #B08B4A;
+            color: #fff;
+        }
+
+        /* Содержимое вкладок */
+        .tab-content {
+            display: none;
+            background: #fff;
+            border: 1px solid #d5d0c7;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-size: 22px;
+            color: #B08B4A;
+            margin-bottom: 20px;
+            font-weight: normal;
+            border-bottom: 1px solid #d5d0c7;
+            padding-bottom: 10px;
+        }
+        h3 {
+            font-size: 18px;
+            color: #1A1A1A;
+            margin: 20px 0 10px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 10px 12px;
+            border: 1px solid #d5d0c7;
+            border-radius: 12px;
+            font-family: Georgia, serif;
+            width: 100%;
+            margin-top: 4px;
+            background-color: #fafaf8;
+            transition: border 0.2s;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            border-color: #B08B4A;
+            outline: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #d5d0c7;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #f0ede5;
+            color: #1A1A1A;
+        }
+
+        .btn {
+            background-color: #B08B4A;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(176,139,74,0.25);
+            transition: all 0.2s;
+            min-height: 48px;
+        }
+        .btn:hover {
+            background-color: #9C7640;
+            box-shadow: 0 6px 16px rgba(176,139,74,0.35);
+        }
+
+        .indicator {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .green {
+            background-color: #2ecc71;
+        }
+        .red {
+            background-color: #e74c3c;
+        }
+
+        /* Чек-листы */
+        .checklist label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .checklist label:hover {
+            background: #f9f9f6;
+        }
+        .checklist input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #B08B4A;
+            flex-shrink: 0;
+            margin: 0;
+        }
+
+        /* Панель связи */
+        .contact-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #F5F5F0;
+            border-top: 2px solid #B08B4A;
+            padding: 15px 20px;
+            text-align: center;
+            z-index: 100;
+        }
+        .contact-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+        .contact-btn {
+            display: inline-block;
+            background-color: #B08B4A;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(176,139,74,0.25);
+            transition: all 0.2s;
+            min-height: 48px;
+            line-height: 1.4;
+            text-align: center;
+        }
+        .contact-btn:hover {
+            background-color: #9C7640;
+            box-shadow: 0 6px 16px rgba(176,139,74,0.35);
+        }
+        .contact-note {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Калькулятор */
+        .step-switch {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .step-btn {
+            padding: 10px 20px;
+            border: 1px solid #B08B4A;
+            background: #fff;
+            color: #B08B4A;
+            cursor: pointer;
+            border-radius: 20px;
+            font-size: 15px;
+            transition: all 0.2s;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .step-btn.active {
+            background: #B08B4A;
+            color: #fff;
+        }
+        .ingredient-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ingredient-cell input {
+            width: 80px;
+            margin-top: 0;
+        }
+        .adj-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #d5d0c7;
+            background: #f9f9f9;
+            color: #333;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .adj-btn:hover {
+            background: #e8e3d7;
+        }
+
+        /* ---------- МОБИЛЬНАЯ АДАПТАЦИЯ (Material You) ---------- */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+            }
+            .header {
+                flex-direction: row;
+                align-items: center;
+                gap: 15px;
+            }
+            .bar-name {
+                font-size: 22px;
+            }
+            .btn {
+                padding: 12px 20px;
+                font-size: 15px;
+                min-width: 100%;
+                text-align: center;
+            }
+            .tab-content {
+                padding: 20px 15px;
+            }
+            h2 {
+                font-size: 20px;
+            }
+            h3 {
+                font-size: 17px;
+            }
+            /* График работы: на мобильных скрываем таблицу, показываем плитки */
+            .schedule-table {
+                display: none;
+            }
+            .schedule-cards {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+            .day-card {
+                background: #fff;
+                border: 1px solid #d5d0c7;
+                border-radius: 16px;
+                padding: 16px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.14);
+            }
+            .day-card h4 {
+                font-size: 18px;
+                color: #B08B4A;
+                margin-bottom: 10px;
+                font-weight: normal;
+            }
+            .day-card ul {
+                list-style: none;
+                padding: 0;
+            }
+            .day-card li {
+                font-size: 16px;
+                padding: 6px 0;
+                border-bottom: 1px solid #f0ede5;
+            }
+            .day-card li:last-child {
+                border-bottom: none;
+            }
+            /* Склад: скрываем столбец "Мин. порог" */
+            #storage_table th:nth-child(3),
+            #storage_table td:nth-child(3) {
+                display: none;
+            }
+            #storage_table {
+                min-width: auto;
+            }
+            /* Кнопки вкладок: на очень узких экранах (<420px) вертикально */
+            .tabs {
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 419px) {
+            .tabs {
+                flex-direction: column;
+            }
+            .tab-button {
+                width: 100%;
+            }
+        }
+
+        @media (min-width: 601px) {
+            .schedule-cards {
+                display: none;
+            }
+            .schedule-table {
+                display: table;
+            }
+        }
+
+        /* Панель связи на мобильных вертикально */
+        @media (max-width: 599px) {
+            .contact-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .contact-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Верхняя панель -->
+    <div class="header">
+        <div class="logo-placeholder">ЛОГО</div>
+        <div class="bar-name">Премиум Бар</div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="tabs">
+        <button class="tab-button active" onclick="switchTab('finances')">ФИНАНСЫ</button>
+        <button class="tab-button" onclick="switchTab('staff')">ПЕРСОНАЛ</button>
+        <button class="tab-button" onclick="switchTab('storage')">СКЛАД</button>
+    </div>
+
+    <!-- Содержимое вкладок -->
+    <div id="finances" class="tab-content active">
+        <h2>Финансы</h2>
+        
+        <h3>Калькулятор коктейля</h3>
+        <div class="step-switch">
+            <span>Шаг изменения:</span>
+            <button class="step-btn active" onclick="setStep(50, this)">50</button>
+            <button class="step-btn" onclick="setStep(100, this)">100</button>
+        </div>
+
+        <table id="cocktail-table">
+            <thead>
+                <tr>
+                    <th>Ингредиент</th>
+                    <th>Цена за 1 л/кг (руб)</th>
+                    <th>Расход на порцию (мл/г)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p style="margin-top:15px">
+            <label>Цена продажи (руб):
+                <input type="number" id="selling_price" value="650" step="0.01" style="width:200px">
+            </label>
+        </p>
+        <button class="btn" onclick="calculateCocktail()">Рассчитать</button>
+        <div id="cocktail_result" class="result"></div>
+
+        <h3 style="margin-top:40px">Дашборд смены</h3>
+        <p><label>Выручка (руб): <input type="number" id="revenue" value="0" step="0.01" style="width:200px"></label></p>
+        <p><label>Расходы (руб): <input type="number" id="expenses" value="0" step="0.01" style="width:200px"></label></p>
+        <button class="btn" onclick="calculateShift()">Рассчитать чистую прибыль</button>
+        <div id="shift_result" class="result"></div>
+    </div>
+
+    <div id="staff" class="tab-content">
+        <h2>Персонал</h2>
+        <h3>Чек-лист открытия</h3>
+        <div class="checklist">
+            <label><input type="checkbox"> Проверить включение света и оборудования</label>
+            <label><input type="checkbox"> Заполнить лёд</label>
+            <label><input type="checkbox"> Проверить чистоту барной стойки</label>
+            <label><input type="checkbox"> Подготовить ингредиенты (нарезки, сиропы)</label>
+            <label><input type="checkbox"> Проверить работу кассы</label>
+        </div>
+        <h3>Чек-лист закрытия</h3>
+        <div class="checklist">
+            <label><input type="checkbox"> Убрать оставшиеся продукты</label>
+            <label><input type="checkbox"> Помыть посуду и инвентарь</label>
+            <label><input type="checkbox"> Выключить свет и оборудование</label>
+            <label><input type="checkbox"> Закрыть кассу и сдать выручку</label>
+            <label><input type="checkbox"> Проверить противопожарную безопасность</label>
+        </div>
+
+        <h3>График на неделю</h3>
+        <!-- Таблица (десктоп) -->
+        <table class="schedule-table">
+            <thead>
+                <tr><th>Сотрудник</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Анна</td><td>День</td><td>День</td><td>Выходной</td><td>Вечер</td><td>Вечер</td><td>День</td><td>Выходной</td></tr>
+                <tr><td>Борис</td><td>Вечер</td><td>Вечер</td><td>День</td><td>Выходной</td><td>День</td><td>Вечер</td><td>День</td></tr>
+                <tr><td>Виктория</td><td>День</td><td>Выходной</td><td>Вечер</td><td>День</td><td>День</td><td>Выходной</td><td>Вечер</td></tr>
+                <tr><td>Дмитрий</td><td>Выходной</td><td>День</td><td>День</td><td>Вечер</td><td>Выходной</td><td>День</td><td>День</td></tr>
+            </tbody>
+        </table>
+        <!-- Плитки (мобильные) -->
+        <div class="schedule-cards">
+            <div class="day-card"><h4>Понедельник</h4><ul><li>Анна — День</li><li>Борис — Вечер</li><li>Виктория — День</li><li>Дмитрий — Выходной</li></ul></div>
+            <div class="day-card"><h4>Вторник</h4><ul><li>Анна — День</li><li>Борис — Вечер</li><li>Виктория — Выходной</li><li>Дмитрий — День</li></ul></div>
+            <div class="day-card"><h4>Среда</h4><ul><li>Анна — Выходной</li><li>Борис — День</li><li>Виктория — Вечер</li><li>Дмитрий — День</li></ul></div>
+            <div class="day-card"><h4>Четверг</h4><ul><li>Анна — Вечер</li><li>Борис — Выходной</li><li>Виктория — День</li><li>Дмитрий — Вечер</li></ul></div>
+            <div class="day-card"><h4>Пятница</h4><ul><li>Анна — Вечер</li><li>Борис — День</li><li>Виктория — День</li><li>Дмитрий — Выходной</li></ul></div>
+            <div class="day-card"><h4>Суббота</h4><ul><li>Анна — День</li><li>Борис — Вечер</li><li>Виктория — Выходной</li><li>Дмитрий — День</li></ul></div>
+            <div class="day-card"><h4>Воскресенье</h4><ul><li>Анна — Выходной</li><li>Борис — День</li><li>Виктория — Вечер</li><li>Дмитрий — День</li></ul></div>
+        </div>
+    </div>
+
+    <div id="storage" class="tab-content">
+        <h2>Склад</h2>
+        <table id="storage_table">
+            <thead>
+                <tr><th>Наименование</th><th>Остаток</th><th>Мин. порог</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="indicator green"></span>Водка</td><td>15</td><td>10</td></tr>
+                <tr><td><span class="indicator green"></span>Джин</td><td>8</td><td>6</td></tr>
+                <tr><td><span class="indicator red"></span>Ром</td><td>3</td><td>5</td></tr>
+                <tr><td><span class="indicator green"></span>Текила</td><td>12</td><td>8</td></tr>
+                <tr><td><span class="indicator red"></span>Виски</td><td>4</td><td>7</td></tr>
+                <tr><td><span class="indicator green"></span>Лимон</td><td>25</td><td>10</td></tr>
+                <tr><td><span class="indicator green"></span>Лайм</td><td>18</td><td>10</td></tr>
+                <tr><td><span class="indicator red"></span>Мята</td><td>5</td><td>8</td></tr>
+                <tr><td><span class="indicator green"></span>Сахарный сироп</td><td>7</td><td>5</td></tr>
+                <tr><td><span class="indicator green"></span>Содовая</td><td>20</td><td>15</td></tr>
+            </tbody>
+        </table>
+        <h3 style="margin-top:25px">Требуется закупить</h3>
+        <ul id="shopping_list" style="margin-left:20px;"></ul>
+    </div>
+</div>
+
+<!-- Раздел Связь -->
+<div class="contact-bar">
+    <div class="contact-buttons">
+        <a href="https://wa.me/79XXXXXXXXX" target="_blank" class="contact-btn">WhatsApp</a>
+        <a href="tel:+79XXXXXXXXX" class="contact-btn">Позвонить</a>
+        <a href="mailto:manager@bar.ru" class="contact-btn">Email</a>
+    </div>
+    <div class="contact-note">На связи 24/7. Работает без VPN.</div>
+</div>
+
+<script>
+    let currentStep = 50;
+    const ingredients = [
+        { name: 'Джин', price: 1200, qty: 50 },
+        { name: 'Тоник', price: 200, qty: 100 },
+        { name: 'Лимонный сок', price: 300, qty: 15 },
+        { name: 'Сахарный сироп', price: 250, qty: 10 },
+        { name: 'Лёд', price: 50, qty: 100 }
+    ];
+
+    function switchTab(tabName) {
+        // Убираем активный класс со всех вкладок и кнопок
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+        // Показываем нужную вкладку
+        const activeContent = document.getElementById(tabName);
+        if (activeContent) {
+            activeContent.classList.add('active');
+        }
+        // Активируем кнопку
+        const buttons = document.querySelectorAll('.tab-button');
+        buttons.forEach(btn => {
+            if (btn.getAttribute('onclick').includes(`'${tabName}'`)) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    function buildCocktailTable() {
+        const tbody = document.querySelector('#cocktail-table tbody');
+        tbody.innerHTML = '';
+        ingredients.forEach((ing, idx) => {
+            const tr = document.createElement('tr');
+            // Название
+            const tdName = document.createElement('td');
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.id = `ing${idx+1}_name`;
+            nameInput.value = ing.name;
+            tdName.appendChild(nameInput);
+            tr.appendChild(tdName);
+            // Цена
+            const tdPrice = document.createElement('td');
+            const priceDiv = document.createElement('div');
+            priceDiv.className = 'ingredient-cell';
+            const priceInput = document.createElement('input');
+            priceInput.type = 'number';
+            priceInput.id = `ing${idx+1}_price`;
+            priceInput.value = ing.price;
+            priceInput.step = '0.01';
+            const minusPrice = document.createElement('button');
+            minusPrice.className = 'adj-btn';
+            minusPrice.textContent = '−';
+            minusPrice.onclick = () => adjustValue(`ing${idx+1}_price`, -currentStep);
+            const plusPrice = document.createElement('button');
+            plusPrice.className = 'adj-btn';
+            plusPrice.textContent = '+';
+            plusPrice.onclick = () => adjustValue(`ing${idx+1}_price`, currentStep);
+            priceDiv.appendChild(minusPrice);
+            priceDiv.appendChild(priceInput);
+            priceDiv.appendChild(plusPrice);
+            tdPrice.appendChild(priceDiv);
+            tr.appendChild(tdPrice);
+            // Расход
+            const tdQty = document.createElement('td');
+            const qtyDiv = document.createElement('div');
+            qtyDiv.className = 'ingredient-cell';
+            const qtyInput = document.createElement('input');
+            qtyInput.type = 'number';
+            qtyInput.id = `ing${idx+1}_qty`;
+            qtyInput.value = ing.qty;
+            qtyInput.step = '0.1';
+            const minusQty = document.createElement('button');
+            minusQty.className = 'adj-btn';
+            minusQty.textContent = '−';
+            minusQty.onclick = () => adjustValue(`ing${idx+1}_qty`, -currentStep);
+            const plusQty = document.createElement('button');
+            plusQty.className = 'adj-btn';
+            plusQty.textContent = '+';
+            plusQty.onclick = () => adjustValue(`ing${idx+1}_qty`, currentStep);
+            qtyDiv.appendChild(minusQty);
+            qtyDiv.appendChild(qtyInput);
+            qtyDiv.appendChild(plusQty);
+            tdQty.appendChild(qtyDiv);
+            tr.appendChild(tdQty);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function adjustValue(elementId, delta) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        let val = parseFloat(el.value) || 0;
+        val += delta;
+        if (val < 0) val = 0;
+        if (elementId.includes('_qty')) {
+            el.value = val.toFixed(1);
+        } else {
+            el.value = val.toFixed(2);
+        }
+    }
+
+    function setStep(step, btnElement) {
+        currentStep = step;
+        document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    function calculateCocktail() {
+        const sellingPrice = parseFloat(document.getElementById('selling_price').value) || 0;
+        let totalCost = 0;
+        for (let i = 1; i <= 5; i++) {
+            const pricePerLiter = parseFloat(document.getElementById(`ing${i}_price`).value) || 0;
+            const qtyMl = parseFloat(document.getElementById(`ing${i}_qty`).value) || 0;
+            totalCost += (pricePerLiter / 1000) * qtyMl;
+        }
+        const margin = sellingPrice > 0 ? ((sellingPrice - totalCost) / sellingPrice * 100) : 0;
+        document.getElementById('cocktail_result').innerHTML = 
+            `Себестоимость: ${totalCost.toFixed(2)} руб.<br>Маржинальность: ${margin.toFixed(1)}%`;
+    }
+
+    function calculateShift() {
+        const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+        const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+        document.getElementById('shift_result').innerHTML = `Чистая прибыль: ${(revenue - expenses).toFixed(2)} руб.`;
+    }
+
+    function updateShoppingList() {
+        const rows = document.querySelectorAll('#storage_table tbody tr');
+        const list = document.getElementById('shopping_list');
+        list.innerHTML = '';
+        rows.forEach(row => {
+            const indicator = row.querySelector('.indicator');
+            if (indicator && indicator.classList.contains('red')) {
+                const name = row.cells[0].textContent.trim();
+                const li = document.createElement('li');
+                li.textContent = name;
+                list.appendChild(li);
+            }
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        buildCocktailTable();
+        updateShoppingList();
+    });
+</script>
+</body>
+</html>
